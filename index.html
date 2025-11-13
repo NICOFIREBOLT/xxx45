@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Painel Guias — Neon • GEAP/CNEN • Parser Corrigido</title>
+<style>
+:root{
+ --bg:#0a0f1c; --panel:#0f1528; --ink:#eaf2ff; --muted:#9fb0d0;
+ --border:rgba(255,255,255,.12); --card:rgba(255,255,255,.06);
+ --neon:#6affd3; --sep:#2a375d; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 20% -10%, rgba(108,255,211,.12), transparent 60%),linear-gradient(180deg,#070b15,#0a0f1c);color:var(--ink);font:500 14.5px/1.45 system-ui,Segoe UI,Roboto,Arial}
+.wrap{max-width:1340px;margin:20px auto;padding:0 14px}
+h1{margin:0 0 12px;font:800 22px/1.2 system-ui}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:14px}
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.hd{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hd h2{margin:0;font:700 15px/1.2 system-ui;color:#d8e6ff}
+.bd{padding:12px}
+textarea{width:100%;min-height:140px;background:#0b1122;color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:10px;resize:vertical}
+input,select{background:#0b1122;color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:8px 10px;width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{appearance:none;border:1px solid var(--border);background:var(--card);color:var(--ink);padding:9px 12px;border-radius:12px;font-weight:800;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.b-primary{background:linear-gradient(180deg,#6affd3,#22c55e);border-color:transparent;color:#05140b}
+.b-ok{background:#22c55e;border-color:transparent;color:#06140a}
+.b-danger{background:#ef4444;border-color:transparent;color:#fff}
+.small{font-size:13px;padding:7px 10px}
+.note{color:var(--muted);font-size:12.5px}
+.tableWrap{border:1px solid var(--border);border-radius:14px;overflow:auto;background:linear-gradient(180deg,#0a1020,#0c1326);max-height:60vh}
+table{width:100%;border-collapse:separate;border-spacing:0}
+thead th{position:sticky;top:0;background:linear-gradient(180deg,#0b1633,#0a1430);color:#bfe9ff;font-size:12.5px;text-align:left;padding:9px 8px;border-bottom:1px solid var(--border)}
+tbody td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;vertical-align:top}
+tbody tr:hover{background:rgba(122,255,233,.06)}
+td[contenteditable]{background:rgba(255,255,255,.025);border-radius:8px}
+tr.sepRow td{border-bottom:2px dashed var(--sep)!important;box-shadow:0 2px 0 rgba(122,255,233,.15) inset}
+tr.match td{box-shadow:0 0 0 1px rgba(122,255,233,.35) inset,0 0 15px rgba(122,255,233,.15)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px}
+.legend{font-size:12px;color:var(--muted)}
+.btn-del{border:1px solid var(--border);background:#1a223d;color:#fca5a5;padding:4px 8px;border-radius:8px;font-size:12px;cursor:pointer}
+.btn-del:hover{background:#2a345c}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<h1>Painel Guias — Neon (GEAP/CNEN)</h1>
+
+<!-- (continua…) -->
+<div class="grid">
+
+  <!-- LADO ESQUERDO -->
+  <div class="card">
+    <div class="hd"><h2>Filtros & Ferramentas</h2></div>
+    <div class="bd">
+
+      <!-- Filtros (3) -->
+      <div class="card" style="border:none;background:rgba(255,255,255,.03);margin-bottom:12px">
+        <div class="hd"><h2>Filtros simultâneos (3)</h2></div>
+        <div class="bd">
+          <div class="btns" style="gap:8px;flex-direction:column">
+
+            <div class="kv">
+              <select class="f-col"></select>
+              <div class="btns">
+                <select class="f-op">
+                  <option value="contains">Contém</option>
+                  <option value="equals">Igual</option>
+                  <option value="starts">Começa</option>
+                </select>
+                <input class="f-val" placeholder="valor…"/>
+              </div>
+            </div>
+
+            <div class="kv">
+              <select class="f-col"></select>
+              <div class="btns">
+                <select class="f-op">
+                  <option value="contains">Contém</option>
+                  <option value="equals">Igual</option>
+                  <option value="starts">Começa</option>
+                </select>
+                <input class="f-val" placeholder="valor…"/>
+              </div>
+            </div>
+
+            <div class="kv">
+              <select class="f-col"></select>
+              <div class="btns">
+                <select class="f-op">
+                  <option value="contains">Contém</option>
+                  <option value="equals">Igual</option>
+                  <option value="starts">Começa</option>
+                </select>
+                <input class="f-val" placeholder="valor…"/>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="btns" style="margin-top:8px">
+            <button class="b-ok small" id="applyFilters">Aplicar</button>
+            <button class="small" id="clearFilters">Limpar</button>
+          </div>
+
+          <div class="legend">As três condições funcionam com <b>AND</b>.</div>
+        </div>
+      </div>
+
+      <!-- Comparação por lista -->
+      <div class="card" style="border:none;background:rgba(255,255,255,.03);margin-bottom:12px">
+        <div class="hd"><h2>Comparação por lista</h2></div>
+        <div class="bd">
+          <select id="cmpCol" style="margin-bottom:8px"></select>
+          <textarea id="cmpBox" placeholder="Cole nomes / nº guia / CPF… (1 por linha ou separados por vírgula)"></textarea>
+          <div class="btns" style="margin-top:8px">
+            <button class="b-ok small" id="applyCompare">Marcar coincidências</button>
+            <button class="small" id="clearCompare">Limpar</button>
+          </div>
+          <div class="legend">Linhas coincidentes recebem destaque MATCH.</div>
+        </div>
+      </div>
+
+      <!-- Catálogos -->
+      <div class="card" style="border:none;background:rgba(255,255,255,.03);margin-bottom:12px">
+        <div class="hd"><h2>Catálogos: GEAP e CNEN</h2></div>
+        <div class="bd">
+          <div class="legend" style="margin-bottom:6px">Formato: <b>Código | Descrição | Valor</b> (TAB / ; / , / | ).</div>
+
+          <label>GEAP</label>
+          <textarea id="catGeap"></textarea>
+
+          <label style="margin-top:8px">CNEN</label>
+          <textarea id="catCnen"></textarea>
+
+          <div class="btns" style="margin-top:8px">
+            <button class="b-ok small" id="loadCats">Carregar catálogos</button>
+            <button class="small" id="clearCats">Limpar</button>
+          </div>
+
+          <div class="legend" id="catStats">Sem catálogos carregados.</div>
+        </div>
+      </div>
+
+      <!-- Valores e Nomenclatura -->
+      <div class="card" style="border:none;background:rgba(255,255,255,.03);">
+        <div class="hd"><h2>Valores & Nomenclatura</h2></div>
+        <div class="bd">
+          <div class="btns">
+            <button class="b-primary small" id="fillPrices">Preencher valores</button>
+            <button class="small" id="suggestNomen">Sugerir nomenclatura</button>
+          </div>
+          <div class="legend">Preenche valor e fonte conforme GEAP/CNEN.</div>
+        </div>
+      </div>
+
+      <!-- Exportação -->
+      <div class="card" style="border:none;background:rgba(255,255,255,.03);margin-top:12px">
+        <div class="hd"><h2>Exportar</h2></div>
+        <div class="bd">
+          <div class="btns">
+            <button class="small b-ok" id="btnCopy">Copiar (TSV visível)</button>
+            <button class="small b-ok" id="btnCsv">CSV</button>
+            <button class="small b-ok" id="btnTxt">TXT</button>
+          </div>
+          <div class="legend">Exporta somente as linhas visíveis.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LADO DIREITO -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="hd"><h2>Colagem (append)</h2></div>
+    <div class="bd">
+
+      <textarea id="entrada" placeholder="Cole as guias aqui… pode colar várias."></textarea>
+
+      <div class="btns" style="margin-top:10px">
+        <button class="b-primary" id="analisarAppend">ANALISAR (ACRESCENTAR)</button>
+        <button id="exemplo">Colar exemplo</button>
+        <button id="limparArea">Limpar área</button>
+        <button class="b-danger" id="limparTabela">LIMPAR TABELA</button>
+        <button class="small" id="addCol">+ Coluna</button>
+      </div>
+
+      <div class="note">Ctrl+Enter = Analisar.</div>
+    </div>
+  </div>
+
+  <!-- TABELA PRINCIPAL -->
+  <div class="card" style="grid-column:1 / -1">
+    <div class="hd">
+      <h2>Tabela Neon (editável)</h2>
+      <div class="btns">
+        <button class="small b-ok" id="btnCopyAll">Copiar Tabela (tudo)</button>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="tableWrap" id="tblWrap">
+        <table id="tbl">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="note">Duplo-clique para editar qualquer célula.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+<script>
+
+/* ============== Estado & Persistência ============== */
+
+const BASE_COLS = [
+ "Nº Guia Operadora","Situação da Guia","Remessa","Lote","Documento",
+ "Registro ANS","Nº Guia do Prestador","Data de Emissão da Guia","Guia SIASS",
+ "Nome","Sexo","Data de Nascimento","CPF","RG",
+ "Item","Código Serviço","CBO","Data Atendimento","Descrição","Qtd",
+ "Valor (R$)","Fonte Valor","Nomenclatura Correta","Nomenclatura Manual","Código Manual"
+];
+
+let EXTRA_COLS = [];
+let dataRows = [];
+let filters = [{col:"",op:"contains",val:""},{col:"",op:"contains",val:""},{col:"",op:"contains",val:""}];
+let compare = {col:"", terms:[]};
+
+let CAT_GEAP = [];
+let CAT_CNEN = [];
+
+const LS_KEY="__guias_neon_vals_remessa_on_v1__";
+const $ = s=>document.querySelector(s);
+
+function headers(){ return [...BASE_COLS, ...EXTRA_COLS]; }
+
+/* ============== Persistência ============== */
+
+function save(){
+  const snap = {dataRows, EXTRA_COLS, filters, compare, CAT_GEAP, CAT_CNEN};
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(snap)); }catch(e){}
+}
+
+function load(){
+  try{
+    const snap = JSON.parse(localStorage.getItem(LS_KEY)||"null");
+    if(!snap) return;
+    dataRows = snap.dataRows||[];
+    EXTRA_COLS = snap.EXTRA_COLS||[];
+    filters = snap.filters||filters;
+    compare = snap.compare||compare;
+    CAT_GEAP = snap.CAT_GEAP||[];
+    CAT_CNEN = snap.CNEN||snap.CAT_CNEN||[];
+  }catch(e){}
+}
+
+/* ============== Helpers ============== */
+
+function esc(s){return (s??"").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function norm(s){return (s??"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();}
+function normalizeCode(c){ return (c??"").toString().trim().replace(/\D/g,"").replace(/^0+/,""); }
+
+function download(name, content, mime="text/plain;charset=utf-8"){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove(); },0);
+}
+
+function toCSV(cols, rows, sep=","){
+  const escC=s=>{
+    s=(s??"").toString();
+    return (s.includes('"')||s.includes(sep)||s.includes("\n")) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  };
+  const head=cols.map(escC).join(sep);
+  const body=rows.map(r=>cols.map(c=>escC(r[c]??"")).join(sep)).join("\n");
+  return head+"\n"+body;
+}
+
+function toTSV(cols, rows){
+  const sep="\t";
+  const escC=s=>{
+    s=(s??"").toString();
+    return s.replace(/\r?\n/g," ");
+  };
+  const head=cols.map(escC).join(sep);
+  const body=rows.map(r=>cols.map(c=>escC(r[c]??"")).join(sep)).join("\n");
+  return head+"\n"+body;
+}
+
+function moneyParse(v){
+  if(v==null||v==="") return 0===v?0:null;
+  let s=v.toString().trim();
+  s=s.replace(/[R$\s]/g,"");
+  if(/,\d{2}$/.test(s)) s=s.replace(/\./g,"").replace(",",".");
+  const n=parseFloat(s);
+  return Number.isFinite(n)?n:null;
+}
+
+function moneyFmt(n){
+  if(n==null||n==="") return "";
+  const v = typeof n==="number"? n : moneyParse(n);
+  if(v==null && v!==0) return "";
+  return Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}).replace("R$ ","R$ ");
+}
+
+async function copyToClipboard(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    alert("Copiado para a área de transferência.");
+  }catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy");
+    ta.remove();
+    alert("Copiado (fallback).");
+  }
+}
+
+/* ============== Parser de Catálogos ============== */
+
+function parseCatalog(text){
+  const lines = text.replace(/\r/g,"").split("\n").map(l=>l.trim());
+  const out=[];
+  for(const ln of lines){
+    if(!ln) continue;
+    const parts = ln.split(/[\t;|,]+/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length<2) continue;
+
+    let value = null, name=null, code=null;
+
+    if(/^\d{1,}$/.test(parts[0])){ code=parts[0]; }
+
+    for(let i=parts.length-1;i>=0;i--){
+      const v = moneyParse(parts[i]);
+      if(v!=null || parts[i]==="0"){
+        value=(v==null?0:v);
+        parts.splice(i,1);
+        break;
+      }
+    }
+
+    if(!code){
+      const i = parts.findIndex(p=>/^\d{1,}$/.test(p));
+      if(i>=0){ code=parts[i]; parts.splice(i,1); }
+    }else{
+      const idx = parts.indexOf(code); if(idx>=0) parts.splice(idx,1);
+    }
+
+    name = parts.join(" ").replace(/\s{2,}/g," ").trim();
+    if(!name) continue;
+
+    out.push({
+      code:code||"",
+      codeNorm:normalizeCode(code||""),
+      name,
+      value:(value!=null?value:null),
+      nname:norm(name)
+    });
+  }
+  return out;
+}
+
+/* ==========================================================
+   ATÉ AQUI — FIM DA PARTE 3
+   A PARTE 4 TEM O PARSER CORRIGIDO + EVENTOS + BOOT
+========================================================== */
+
+/* ==========================================================
+   PARTE 4 — PARSER CORRIGIDO + EXPANSÃO + RENDER + EVENTOS
+========================================================== */
+
+/* ============== SPLIT DE GUIAS ============== */
+
+function splitRegistros(text){
+  const raw=text.replace(/\r/g,"");
+  const lines=raw.split("\n");
+  const parts=[]; let buf=[];
+  for(const ln of lines){
+    if(/N[º°]\s*Guia\s*Operadora/i.test(ln) && buf.length){
+      parts.push(buf.join("\n")); buf=[ln];
+    }
+    else buf.push(ln);
+  }
+  if(buf.length) parts.push(buf.join("\n"));
+  return parts.length?parts:[raw];
+}
+
+/* ==========================================================
+   🔥 PARSER COMPLETO E CORRIGIDO (NOME / SEXO / NASC / CPF / RG / REMESSA)
+========================================================== */
+
+function parseUmaGuia(text){
+  const raw=text.replace(/\r/g,"");
+  const lines=raw.split("\n").map(l=>l.replace(/\t/g," "));
+
+  const findLine=(re,from=0)=>{for(let i=from;i<lines.length;i++) if(re.test(lines[i])) return i; return -1;}
+  const nextVal=(idx)=>{for(let i=idx+1;i<lines.length;i++){const s=lines[i].trim(); if(s) return s;} return "";}
+
+  /* ===== CABEÇALHO ===== */
+
+  let guia="", situacao="", remessa="", lote="", documento="";
+
+  const ih = findLine(/N[º°]\s*Guia\s*Operadora/i);
+  if(ih>=0){
+    const L0 = (lines[ih]||"").trim();
+    const L1 = (lines[ih+1]||"").trim();
+    const header = (L0+" "+L1).replace(/\s{2,}/g," ");
+
+    const g = header.match(/Guia\s*Operadora.*?(\d{8,})/i);
+    if(g) guia = g[1];
+
+    const s = header.match(/Situação\s*da\s*Guia\s*:\s*([^0-9]+)/i);
+    if(s) situacao = s[1].replace(/Alterar/i,"").trim();
+
+    // REMESSA 100% ROBUSTA
+    let r1 = header.match(/Remessa\s*:\s*(\d{4,})/i);
+    if(r1) remessa = r1[1];
+    if(!remessa){
+      const ln = nextVal(ih);
+      const m = ln.match(/\b(\d{4,})\b/);
+      if(m) remessa = m[1];
+    }
+
+    const lt = header.match(/Lote\s*:\s*(\d{1,})/i);
+    if(lt) lote = lt[1];
+
+    const dc = header.match(/Documento\s*:\s*(\d{1,})/i);
+    if(dc) documento = dc[1];
+  }
+
+  /* ===== BLOCO 1–4 ===== */
+
+  const i2 = findLine(/1\s*-\s*Registro\s*ANS.*4\s*-\s*Guia/i);
+  let ans="", guiaPrest="", emissao="", siass="";
+  if(i2>=0){
+    const v = nextVal(i2);
+    const parts=v.split(/ {2,}/).map(x=>x.trim()).filter(Boolean);
+    ans = parts[0]||"";
+    guiaPrest = parts[1]||"";
+    emissao = parts[2]||"";
+
+    const s2 = (lines[i2+2]||"").trim();
+    if(/^[A-Za-z0-9.:-]+$/.test(s2)) siass=s2;
+
+    if(!siass){
+      const m = raw.match(/[A-F0-9]{2,}(?:\.[A-F0-9]{2,}){3,}/i);
+      if(m) siass=m[0];
+    }
+  }
+
+  /* ===== NOME ===== */
+
+  let nome="";
+  const iSNCR = findLine(/14\s*-\s*Sexo.*15\s*-\s*Data.*16\s*-\s*CPF.*17\s*-\s*RG/i);
+
+  if(iSNCR>=0){
+    for(let i=iSNCR-1;i>=0;i--){
+      const s = (lines[i]||"").trim();
+      if(!s) continue;
+      if(/\d/.test(s)) continue;
+      if(/RJ|ÓRGÃO|DADOS|CIDADE|UF|PROCEDIMENTO/i.test(s)) continue;
+      if(s.split(" ").length>=2 && s.length>=5){
+        nome=s; break;
+      }
+    }
+  }
+
+  /* ===== SEXO / NASC / CPF / RG ===== */
+
+  let sexo="", nasc="", cpf="", rg="";
+
+  if(iSNCR>=0){
+    const seq=[];
+    for(let k=1;k<=8;k++){
+      const s=(lines[iSNCR+k]||"").trim();
+      if(s) seq.push(s);
+    }
+
+    const sx = seq.find(s=>/FEMININO|MASCULINO/i.test(s));
+    if(sx) sexo = (sx.match(/FEMININO|MASCULINO/i)||[])[0];
+
+    const dn = seq.find(s=>/\d{2}\/\d{2}\/\d{4}/.test(s));
+    if(dn) nasc = (dn.match(/\d{2}\/\d{2}\/\d{4}/)||[])[0];
+
+    const cp = seq.find(s=>/\d{3}\.\d{3}\.\d{3}-\d{2}/.test(s));
+    if(cp) cpf = (cp.match(/\d{3}\.\d{3}\.\d{3}-\d{2}/)||[])[0];
+
+    const rgc = seq.find(
+      s => /^[A-Za-z0-9.\-]{3,}$/.test(s)
+      && !/\d{3}\.\d{3}\.\d{3}-\d{2}/.test(s)
+      && !/\d{2}\/\d{2}\/\d{4}/.test(s)
+    );
+    if(rgc) rg = rgc.trim();
+  }
+
+  /* ===== PROCEDIMENTOS ===== */
+
+  const ip=findLine(/Item\s+Código\s+Serviço/i);
+  const procs=[];
+  if(ip>=0){
+    for(let i=ip+1;i<lines.length;i++){
+      const L=lines[i].trim();
+      if(!L) continue;
+      if(!/^\d+\s+/.test(L)) continue;
+
+      const date = (L.match(/\d{2}\/\d{2}\/\d{4}/)||[])[0]||"";
+      const t=L.split(/\s+/);
+      const item=t[0]||"", cod=t[1]||"";
+
+      let cbo="";
+      if(date){
+        const between=L.slice(L.indexOf(cod)+cod.length, L.indexOf(date)).trim();
+        if(between && between.length<=15) cbo=between;
+      }
+
+      const qtdM=L.match(/(\d+(?:[.,]\d+)?)(?:\s*$)/);
+      const qtd=qtdM? qtdM[1] : "";
+
+      let desc=L;
+      if(date) desc=desc.slice(desc.indexOf(date)+date.length).trim();
+      if(qtdM) desc=desc.replace(qtdM[1],"").trim();
+
+      procs.push({item,cod,cbo,data:date,desc,qtd});
+    }
+  }
+
+  return {
+    guia,situacao,remessa,lote,documento,
+    ans,guiaPrest,emissao,siass,
+    nome,sexo,nasc,cpf,rg,
+    procs
+  };
+}
+
+/* ==========================================================
+     EXPANDE UMA GUIA EM VÁRIAS LINHAS NA TABELA
+========================================================== */
+
+function expandLinhas(g){
+  if(!g.procs.length){
+    return [{
+      "Nº Guia Operadora":g.guia,
+      "Situação da Guia":g.situacao,
+      "Remessa":g.remessa,
+      "Lote":g.lote,
+      "Documento":g.documento,
+      "Registro ANS":g.ans,
+      "Nº Guia do Prestador":g.guiaPrest,
+      "Data de Emissão da Guia":g.emissao,
+      "Guia SIASS":g.siass,
+      "Nome":g.nome,
+      "Sexo":g.sexo,
+      "Data de Nascimento":g.nasc,
+      "CPF":g.cpf,
+      "RG":g.rg,
+      "Item":"",
+      "Código Serviço":"",
+      "CBO":"",
+      "Data Atendimento":"",
+      "Descrição":"",
+      "Qtd":""
+    }];
+  }
+
+  return g.procs.map(p=>({
+    "Nº Guia Operadora":g.guia,
+    "Situação da Guia":g.situacao,
+    "Remessa":g.remessa,
+    "Lote":g.lote,
+    "Documento":g.documento,
+    "Registro ANS":g.ans,
+    "Nº Guia do Prestador":g.guiaPrest,
+    "Data de Emissão da Guia":g.emissao,
+    "Guia SIASS":g.siass,
+    "Nome":g.nome,
+    "Sexo":g.sexo,
+    "Data de Nascimento":g.nasc,
+    "CPF":g.cpf,
+    "RG":g.rg,
+    "Item":p.item,
+    "Código Serviço":p.cod,
+    "CBO":p.cbo,
+    "Data Atendimento":p.data,
+    "Descrição":p.desc,
+    "Qtd":p.qtd
+  }));
+}
+
+/* ==========================================================
+   RENDERIZAÇÃO DA TABELA (NÃO ALTEREI NADA)
+========================================================== */
+
+function renderFiltersUI(){
+  const cols = headers();
+  document.querySelectorAll(".f-col").forEach(sel=>{
+    const keep=sel.value;
+    sel.innerHTML = "<option value=''>[coluna]</option>"+cols.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    if(keep && cols.includes(keep)) sel.value=keep;
+  });
+
+  const cmp=$("#cmpCol");
+  const cur=cmp.value;
+  cmp.innerHTML="<option value=''>[coluna para comparar]</option>"+cols.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  cmp.value=cur && cols.includes(cur) ? cur : (compare.col||"");
+}
+
+function applyAllFilters(rows){
+  const active = filters.filter(f=>f.col && f.val!=="");
+  if(!active.length) return rows;
+  return rows.filter(r=>active.every(f=>{
+    const v=(r[f.col]??"").toString();
+    const nv=norm(v), q=norm(f.val);
+    if(f.op==="equals") return nv===q;
+    if(f.op==="starts") return nv.startsWith(q);
+    return nv.includes(q);
+  }));
+}
+
+function computeMatches(rows){
+  if(!compare.col || !compare.terms.length) return new Set();
+  const terms=compare.terms.map(norm);
+  const set=new Set();
+  rows.forEach((r,idx)=>{
+    const nv=norm(r[compare.col]??"");
+    if(terms.some(t=>nv.includes(t))) set.add(idx);
+  });
+  return set;
+}
+
+function renderTable(){
+  const wrap = $("#tblWrap");
+  const keepScroll = wrap.scrollTop;
+
+  const cols=headers();
+  const thead=$("#tbl thead"), tbody=$("#tbl tbody");
+
+  thead.innerHTML="<tr><th>🗑️</th>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";
+
+  const filtered=applyAllFilters(dataRows);
+  const matchSet=computeMatches(filtered);
+
+  tbody.innerHTML="";
+  let prevGuia=null;
+
+  filtered.forEach((r,i)=>{
+    const guia=r["Nº Guia Operadora"]??"";
+
+    if(prevGuia!==null && guia!==prevGuia){
+      const sep=document.createElement("tr");
+      sep.className="sepRow";
+      sep.innerHTML=`<td></td><td colspan="${cols.length}"></td>`;
+      tbody.appendChild(sep);
+    }
+    prevGuia=guia;
+
+    const tr=document.createElement("tr");
+
+    if(matchSet.has(i)) tr.classList.add("match");
+
+    const filteredIndex = i;
+    const baseIndex = dataRows.indexOf(filtered[filteredIndex]);
+    const delCell = `<td><button class="btn-del" data-del="${baseIndex}">Excluir</button></td>`;
+
+    tr.innerHTML=
+      delCell +
+      cols.map(c=>`<td contenteditable data-i="${baseIndex}" data-c="${c}">${esc(r[c]??"")}</td>`).join("");
+
+    tbody.appendChild(tr);
+  });
+
+  requestAnimationFrame(()=>{ wrap.scrollTop = keepScroll; });
+  save();
+}
+
+/* ==========================================================
+   EVENTOS
+========================================================== */
+
+function bindEvents(){
+
+  $("#analisarAppend").addEventListener("click", ()=>{
+    const txt=$("#entrada").value.trim();
+    if(!txt){ alert("Cole as guias primeiro."); return; }
+
+    const regs=splitRegistros(txt).map(parseUmaGuia);
+    const novas=regs.flatMap(expandLinhas);
+
+    novas.forEach(n=>EXTRA_COLS.forEach(ec=>{ if(!(ec in n)) n[ec]=""; }));
+    dataRows.push(...novas);
+
+    renderTable();
+  });
+
+  document.addEventListener("keydown",(e)=>{
+    if(e.key==="Enter" && (e.ctrlKey||e.metaKey)){
+      e.preventDefault(); $("#analisarAppend").click();
+    }
+  });
+
+  $("#limparArea").addEventListener("click", ()=>{ $("#entrada").value=""; });
+
+  $("#limparTabela").addEventListener("click", ()=>{
+    if(!dataRows.length) return;
+    if(!confirm("Limpar toda a tabela?")) return;
+    dataRows=[]; renderTable();
+  });
+
+  $("#tbl").addEventListener("input",(e)=>{
+    const td=e.target.closest("td");
+    if(!td || !td.dataset) return;
+    const i=+td.dataset.i, c=td.dataset.c;
+    if(Number.isInteger(i) && headers().includes(c)){
+      dataRows[i][c]=td.innerText; save();
+    }
+  });
+
+  $("#tbl").addEventListener("click",(e)=>{
+    const btn=e.target.closest("button.btn-del");
+    if(!btn) return;
+    const idx=+btn.dataset.del;
+    if(idx<0 || idx>=dataRows.length) return;
+    if(!confirm("Excluir esta linha?")) return;
+    dataRows.splice(idx,1);
+    renderTable();
+  });
+
+  $("#applyFilters").addEventListener("click", ()=>{
+    const rows=[...document.querySelectorAll(".kv")];
+    filters = rows.map(row=>{
+      const col=row.querySelector(".f-col").value;
+      const op =row.querySelector(".f-op").value;
+      const val=row.querySelector(".f-val").value.trim();
+      return {col: headers().includes(col)?col:"", op, val};
+    });
+    save(); renderTable();
+  });
+
+  $("#clearFilters").addEventListener("click", ()=>{
+    filters=[{col:"",op:"contains",val:""},{col:"",op:"contains",val:""},{col:"",op:"contains",val:""}];
+    document.querySelectorAll(".f-col").forEach(el=>el.value="");
+    document.querySelectorAll(".f-op").forEach(el=>el.value="contains");
+    document.querySelectorAll(".f-val").forEach(el=>el.value="");
+    save(); renderTable();
+  });
+
+  $("#applyCompare").addEventListener("click", ()=>{
+    compare.col=$("#cmpCol").value;
+    compare.terms=$("#cmpBox").value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
+    save(); renderTable();
+  });
+
+  $("#clearCompare").addEventListener("click", ()=>{
+    compare={col:"",terms:[]};
+    $("#cmpCol").value="";
+    $("#cmpBox").value="";
+    save(); renderTable();
+  });
+
+  $("#loadCats").addEventListener("click", ()=>{
+    CAT_GEAP=parseCatalog($("#catGeap").value||"");
+    CAT_CNEN=parseCatalog($("#catCnen").value||"");
+    $("#catStats").textContent=`GEAP: ${CAT_GEAP.length} itens • CNEN: ${CAT_CNEN.length} itens`;
+    save();
+  });
+
+  $("#clearCats").addEventListener("click", ()=>{
+    CAT_GEAP=[]; CAT_CNEN=[];
+    $("#catGeap").value="";
+    $("#catCnen").value="";
+    $("#catStats").textContent="Sem catálogos carregados.";
+    save();
+  });
+
+  $("#fillPrices").addEventListener("click", ()=>{
+    if(!CAT_GEAP.length && !CAT_CNEN.length){
+      alert("Carregue os catálogos GEAP/CNEN primeiro.");
+      return;
+    }
+    const rows=applyAllFilters(dataRows);
+    rows.forEach(r=>{
+      const found=lookupValue(r);
+      if(found){
+        r["Valor (R$)"]=moneyFmt(found.value);
+        r["Fonte Valor"]=found.fonte;
+        if(!r["Nomenclatura Manual"]) r["Nomenclatura Correta"]=found.name;
+      }
+    });
+    renderTable();
+  });
+
+  $("#suggestNomen").addEventListener("click", ()=>{
+    if(!CAT_GEAP.length && !CAT_CNEN.length){
+      alert("Carregue os catálogos primeiro.");
+      return;
+    }
+    const rows=applyAllFilters(dataRows);
+    rows.forEach(r=>{
+      if(!(r["Nomenclatura Manual"]||r["Código Manual"])){
+        const code=(r["Código Serviço"]||"").toString().trim();
+        const codeNorm=normalizeCode(code);
+        let item=
+          (codeNorm && (CAT_GEAP.find(x=>x.codeNorm===codeNorm) || CAT_CNEN.find(x=>x.codeNorm===codeNorm))) ||
+          bestMatchByName(r["Descrição"]||"", [CAT_GEAP, CAT_CNEN]);
+        if(item){
+          r["Nomenclatura Manual"]=item.name;
+          r["Código Manual"]=item.code||"";
+        }
+      }
+    });
+    renderTable();
+  });
+
+  $("#addCol").addEventListener("click", ()=>{
+    const name=prompt("Nome da nova coluna:");
+    if(!name) return;
+    const cols=headers();
+    if(cols.includes(name)) return alert("Já existe uma coluna com esse nome.");
+    EXTRA_COLS.push(name);
+    dataRows.forEach(r=>r[name]="");
+    renderFiltersUI(); renderTable();
+  });
+
+  $("#exemplo").addEventListener("click", ()=>{
+    $("#entrada").value = `Nº Guia Operadora:* Situação da Guia: Remessa: 12345
+1 - Registro ANS: 2 - Número da Guia do Prestador:* 3 - Data de Emissão da Guia: 4 - Guia SIASS:*
+323080 2376465469 07/11/2025
+DADOS DO SERVIDOR
+ROSANA RIBEIRO COSTA
+FEMININO
+09/05/1979
+076.378.097-90
+Item Código Serviço CBO Data Atendimento Descrição Qtd
+1 40601137 05/09/2025 CONSULTA MÉDICA 1,00`;
+  });
+
+  $("#btnCopy").addEventListener("click", ()=>copyToClipboard(toTSV(headers(), applyAllFilters(dataRows))));
+  $("#btnCsv").addEventListener("click", ()=>download("guias_visivel.csv", toCSV(headers(), applyAllFilters(dataRows)), "text/csv"));
+  $("#btnTxt").addEventListener("click", ()=>download("guias_visivel.txt", toTSV(headers(), applyAllFilters(dataRows)), "text/plain"));
+  $("#btnCopyAll").addEventListener("click", ()=>copyToClipboard(toTSV(headers(), dataRows)));
+}
+
+/* ==========================================================
+   BOOT FINAL
+========================================================== */
+
+function init(){
+  load();
+  bindEvents();
+  renderFiltersUI();
+  document.querySelectorAll(".f-col").forEach((el,i)=>{ if(filters[i]) el.value=filters[i].col||""; });
+  document.querySelectorAll(".f-op").forEach((el,i)=>{ if(filters[i]) el.value=filters[i].op||"contains"; });
+  document.querySelectorAll(".f-val").forEach((el,i)=>{ if(filters[i]) el.value=filters[i].val||""; });
+  $("#cmpCol").value=compare.col||"";
+  $("#cmpBox").value=(compare.terms||[]).join("\n");
+  $("#catStats").textContent=`GEAP: ${CAT_GEAP.length} itens • CNEN: ${CAT_CNEN.length} itens`;
+  renderTable();
+}
+
+init();
+
+</script>
+</body>
+</html>
